@@ -77,6 +77,13 @@ input[type="checkbox"] {
   display: none;
 }
 
+.note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
 details {
   margin-top: 1rem;
 }

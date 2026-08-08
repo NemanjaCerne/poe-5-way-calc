@@ -39,7 +39,7 @@
 
     function update() {
       var v = sourceEl.value;
-      refRow.classList.toggle('hidden', v === 'preset');
+      refRow.classList.toggle('hidden', v === 'average');
       xpRow.classList.toggle('hidden', v !== 'xpAmount');
       pctRow.classList.toggle('hidden', v !== 'percent');
       recompute();
@@ -49,23 +49,34 @@
     update();
   }
 
-  function resolveReference() {
+  // A run you personally tracked can't have been measured at a level above
+  // your current Start level - you haven't been there yet. Clamp to match,
+  // and only rewrite the field while it isn't the one being actively typed in.
+  function enforceRefLevelBound(startLevel) {
+    var input = document.getElementById('advancedRefLevel');
+    input.max = startLevel;
+    var clamped = Math.min(clampLevel(input.value), startLevel);
+    if (document.activeElement !== input && String(clamped) !== input.value) {
+      input.value = clamped;
+    }
+    return clamped;
+  }
+
+  function resolveReference(startLevel) {
     var source = document.getElementById('advancedSource').value;
+    var refLevel = enforceRefLevelBound(startLevel);
 
     if (source === 'xpAmount') {
-      var refLevel = clampLevel(document.getElementById('advancedRefLevel').value);
       var xpAmount = numberOr(document.getElementById('advancedXpAmount').value, 0);
       return { refLevel: refLevel, xpPerRunAtRef: xpAmount };
     }
 
     if (source === 'percent') {
-      var refLevel2 = clampLevel(document.getElementById('advancedRefLevel').value);
       var pct = numberOr(document.getElementById('advancedPercent').value, 0);
-      return { refLevel: refLevel2, xpPerRunAtRef: xpPerRunFromPercent(pct, refLevel2, XP_TABLE) };
+      return { refLevel: refLevel, xpPerRunAtRef: xpPerRunFromPercent(pct, refLevel, XP_TABLE) };
     }
 
-    var presetKey = document.getElementById('efficiency').value;
-    return { refLevel: 99, xpPerRunAtRef: xpPerRunAtRefFromPreset(presetKey, XP_TABLE) };
+    return { refLevel: COMMUNITY_AVERAGE_REF_LEVEL, xpPerRunAtRef: communityAverageXpPerRun(XP_TABLE) };
   }
 
   function formatNumber(n) {
@@ -96,7 +107,7 @@
       targetUsesPercent
     );
 
-    var ref = resolveReference();
+    var ref = resolveReference(startLevel);
 
     var result = simulateRuns({
       startLevel: startLevel,

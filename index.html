@@ -55,19 +55,17 @@
 
     <section class="card">
       <h2>Efficiency</h2>
-      <label for="efficiency">Assumed 5-way strength</label>
-      <select id="efficiency">
-        <option value="casual">Casual</option>
-        <option value="average" selected>Average</option>
-        <option value="juiced">Juiced</option>
-      </select>
+      <p class="note">
+        Default assumes the community-reported average: ~10,200 kills and
+        ~8% of a level's XP per run, measured at level 98.
+      </p>
 
       <details id="advancedDetails">
         <summary>Advanced: calibrate from a run you tracked yourself</summary>
 
         <label for="advancedSource">Source</label>
         <select id="advancedSource">
-          <option value="preset" selected>Use efficiency preset above</option>
+          <option value="average" selected>Use community average (8% at level 98)</option>
           <option value="xpAmount">I know my XP per run</option>
           <option value="percent">I tracked % gained in a run</option>
         </select>

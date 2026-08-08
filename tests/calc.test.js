@@ -2,7 +2,8 @@ const assert = require('assert');
 const { XP_TABLE } = require('../data.js');
 const {
   safeZone, penaltyMultiplier, xpToNextLevel, levelFromTotalXp,
-  xpPerRunAt, xpPerRunFromPercent, PRESETS, xpPerRunAtRefFromPreset,
+  xpPerRunAt, xpPerRunFromPercent, communityAverageXpPerRun,
+  COMMUNITY_AVERAGE_REF_LEVEL, COMMUNITY_AVERAGE_PERCENT,
   simulateRuns, DOMAIN_MONSTER_LEVEL,
 } = require('../calc.js');
 
@@ -41,15 +42,19 @@ assert.strictEqual(xpPerRunFromPercent(9, 99, XP_TABLE), 0.09 * 317515914);
 const refVal = xpPerRunAt(99, 99, 1000000, DOMAIN_MONSTER_LEVEL);
 assert.strictEqual(refVal, 1000000);
 
-// PRESETS + xpPerRunAtRefFromPreset
-assert.strictEqual(PRESETS.average, 0.09);
-assert.strictEqual(xpPerRunAtRefFromPreset('average', XP_TABLE), 0.09 * 317515914);
+// communityAverageXpPerRun: 8% of level 98's xp requirement
+assert.strictEqual(COMMUNITY_AVERAGE_REF_LEVEL, 98);
+assert.strictEqual(COMMUNITY_AVERAGE_PERCENT, 8);
+assert.strictEqual(
+  communityAverageXpPerRun(XP_TABLE),
+  0.08 * xpToNextLevel(98, XP_TABLE)
+);
 
 // simulateRuns: basic sanity - target after start requires > 0 runs
 const result = simulateRuns({
   startLevel: 90, startXpIntoLevel: 0,
   targetLevel: 91, targetXpIntoLevel: 0,
-  refLevel: 99, xpPerRunAtRef: xpPerRunAtRefFromPreset('average', XP_TABLE),
+  refLevel: COMMUNITY_AVERAGE_REF_LEVEL, xpPerRunAtRef: communityAverageXpPerRun(XP_TABLE),
   xpTable: XP_TABLE, monsterLevel: DOMAIN_MONSTER_LEVEL,
 });
 assert.ok(result.runs > 0, 'should need at least 1 run to gain a level');
@@ -67,11 +72,10 @@ assert.strictEqual(bad.runs, 0);
 assert.strictEqual(bad.error, 'target is at or before start');
 
 // simulateRuns: 90->100 run count should be in a plausible ballpark
-// (order of magnitude check against the researched ~10-30 runs for 99->100 alone)
 const bigRun = simulateRuns({
   startLevel: 90, startXpIntoLevel: 0,
   targetLevel: 100, targetXpIntoLevel: 0,
-  refLevel: 99, xpPerRunAtRef: xpPerRunAtRefFromPreset('average', XP_TABLE),
+  refLevel: COMMUNITY_AVERAGE_REF_LEVEL, xpPerRunAtRef: communityAverageXpPerRun(XP_TABLE),
   xpTable: XP_TABLE, monsterLevel: DOMAIN_MONSTER_LEVEL,
 });
 assert.ok(bigRun.runs > 5 && bigRun.runs < 500, `expected a plausible run count, got ${bigRun.runs}`);

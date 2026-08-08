@@ -1,10 +1,9 @@
 var DOMAIN_MONSTER_LEVEL = 80;
 
-var PRESETS = {
-  casual: 0.06,
-  average: 0.09,
-  juiced: 0.13,
-};
+// Community-reported average: ~10,200 kills per run, ~8% of a level's XP
+// gained per run, measured at level 98.
+var COMMUNITY_AVERAGE_REF_LEVEL = 98;
+var COMMUNITY_AVERAGE_PERCENT = 8;
 
 function safeZone(level) {
   return Math.floor(3 + level / 16);
@@ -47,8 +46,8 @@ function xpPerRunFromPercent(percent, level, xpTable) {
   return (percent / 100) * xpToNextLevel(level, xpTable);
 }
 
-function xpPerRunAtRefFromPreset(presetKey, xpTable) {
-  return PRESETS[presetKey] * xpToNextLevel(99, xpTable);
+function communityAverageXpPerRun(xpTable) {
+  return xpPerRunFromPercent(COMMUNITY_AVERAGE_PERCENT, COMMUNITY_AVERAGE_REF_LEVEL, xpTable);
 }
 
 function simulateRuns(opts) {
@@ -85,14 +84,15 @@ function simulateRuns(opts) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     DOMAIN_MONSTER_LEVEL: DOMAIN_MONSTER_LEVEL,
-    PRESETS: PRESETS,
+    COMMUNITY_AVERAGE_REF_LEVEL: COMMUNITY_AVERAGE_REF_LEVEL,
+    COMMUNITY_AVERAGE_PERCENT: COMMUNITY_AVERAGE_PERCENT,
     safeZone: safeZone,
     penaltyMultiplier: penaltyMultiplier,
     xpToNextLevel: xpToNextLevel,
     levelFromTotalXp: levelFromTotalXp,
     xpPerRunAt: xpPerRunAt,
     xpPerRunFromPercent: xpPerRunFromPercent,
-    xpPerRunAtRefFromPreset: xpPerRunAtRefFromPreset,
+    communityAverageXpPerRun: communityAverageXpPerRun,
     simulateRuns: simulateRuns,
   };
 }
