@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track My Runs — PoE 5-Way Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav class="pagenav">
+      <a href="index.html">Calculator</a>
+      <a href="track.html" class="active">Track My Runs</a>
+    </nav>
+
+    <h1>Track My Runs</h1>
+    <p class="subtitle">Log a real session run-by-run to see your own average XP and kills per run.</p>
+
+    <section class="card">
+      <h2>Start</h2>
+      <label for="startLevel">Level</label>
+      <input type="number" id="startLevel" min="1" max="100" value="96">
+
+      <label for="startPercent">% into level</label>
+      <input type="number" id="startPercent" min="0" max="99.999" step="0.1" value="0">
+    </section>
+
+    <section class="card">
+      <h2>Add Run</h2>
+      <label for="runLevel">Level reached</label>
+      <input type="number" id="runLevel" min="1" max="100" value="96">
+
+      <label for="runPercent">% into level</label>
+      <input type="number" id="runPercent" min="0" max="99.999" step="0.1" value="0">
+
+      <label for="runKills">Kills this run (optional)</label>
+      <input type="number" id="runKills" min="0" step="1" placeholder="e.g. 10200">
+      <p class="note">Tip: reset the in-game kill counter (<code>/kills</code>) before the run, then enter what it shows after.</p>
+
+      <div id="addRunError" class="error hidden"></div>
+      <button type="button" id="addRunBtn" class="primary-btn">Add run</button>
+    </section>
+
+    <section class="card">
+      <h2>Session</h2>
+      <p id="emptyState" class="note">No runs logged yet.</p>
+      <table class="runs-table hidden" id="runsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Level</th>
+            <th>% gained</th>
+            <th>XP gained</th>
+            <th>Kills</th>
+            <th>XP/kill</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="runsTableBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card result" id="summaryCard">
+      <h2>Summary</h2>
+      <div class="detail">
+        Runs: <span id="summaryRuns">0</span><br>
+        Total XP: <span id="summaryTotalXp">-</span><br>
+        Average XP/run: <span id="summaryAvgXp">-</span><br>
+        <span id="summaryKillsRow" class="hidden">
+          Total kills: <span id="summaryTotalKills">-</span><br>
+          Average kills/run: <span id="summaryAvgKills">-</span><br>
+          Average XP/kill: <span id="summaryAvgXpPerKill">-</span><br>
+        </span>
+        Level range: <span id="summaryLevelRange">-</span>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="copySummaryBtn" class="action-btn">Copy summary</button>
+        <button type="button" id="clearSessionBtn" class="action-btn">Clear session</button>
+      </div>
+      <p id="copyStatus" class="note hidden">Copied!</p>
+    </section>
+
+    <p class="disclaimer">Saved locally in your browser only &mdash; nothing is sent anywhere unless you paste it yourself.</p>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="calc.js"></script>
+  <script src="track.js"></script>
+</body>
+</html>
