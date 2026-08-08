@@ -85,3 +85,120 @@ if (typeof module !== 'undefined' && module.exports) {
     bossTotalEV: bossTotalEV,
   };
 }
+
+(function () {
+  if (typeof document === 'undefined') return; // Node test environment - skip DOM wiring
+
+  function formatChaos(n) {
+    return (Math.round(n * 100) / 100).toLocaleString('en-US') + ' c';
+  }
+
+  function renderBoss(bossId) {
+    var boss = getBossById(bossId);
+    var tbody = document.getElementById('itemsTableBody');
+    tbody.innerHTML = '';
+
+    for (var i = 0; i < boss.items.length; i++) {
+      var item = boss.items[i];
+      var row = document.createElement('tr');
+
+      var nameTd = document.createElement('td');
+      var suffix = item.rate === null ? ' *' : (item.preliminary ? ' †' : '');
+      nameTd.textContent = item.name + suffix;
+      row.appendChild(nameTd);
+
+      var rateTd = document.createElement('td');
+      var rateInput = document.createElement('input');
+      rateInput.type = 'number';
+      rateInput.min = '0';
+      rateInput.max = '100';
+      rateInput.step = '0.1';
+      rateInput.className = 'rate-input';
+      rateInput.value = item.rate === null ? '' : String(item.rate);
+      rateTd.appendChild(rateInput);
+      row.appendChild(rateTd);
+
+      var priceTd = document.createElement('td');
+      var priceInput = document.createElement('input');
+      priceInput.type = 'number';
+      priceInput.min = '0';
+      priceInput.step = '0.01';
+      priceInput.className = 'price-input';
+      priceInput.placeholder = '0';
+      priceTd.appendChild(priceInput);
+      row.appendChild(priceTd);
+
+      var currencyTd = document.createElement('td');
+      var currencySelect = document.createElement('select');
+      currencySelect.className = 'currency-select';
+      var chaosOpt = document.createElement('option');
+      chaosOpt.value = 'chaos';
+      chaosOpt.textContent = 'chaos';
+      var divineOpt = document.createElement('option');
+      divineOpt.value = 'divine';
+      divineOpt.textContent = 'divine';
+      currencySelect.appendChild(chaosOpt);
+      currencySelect.appendChild(divineOpt);
+      currencyTd.appendChild(currencySelect);
+      row.appendChild(currencyTd);
+
+      var evTd = document.createElement('td');
+      evTd.className = 'ev-cell';
+      evTd.textContent = '0 c';
+      row.appendChild(evTd);
+
+      tbody.appendChild(row);
+    }
+
+    recompute();
+  }
+
+  function recompute() {
+    var divineRate = document.getElementById('divineRate').value;
+    var tbody = document.getElementById('itemsTableBody');
+    var rows = tbody.querySelectorAll('tr');
+    var evs = [];
+
+    rows.forEach(function (row) {
+      var rateInput = row.querySelector('.rate-input');
+      var priceInput = row.querySelector('.price-input');
+      var currencySelect = row.querySelector('.currency-select');
+      var evCell = row.querySelector('.ev-cell');
+
+      var chaosPrice = chaosValue(priceInput.value, currencySelect.value, divineRate);
+      var ev = itemEV(rateInput.value, chaosPrice);
+      evs.push(ev);
+      evCell.textContent = formatChaos(ev);
+    });
+
+    var totalPerRun = bossTotalEV(evs);
+    document.getElementById('totalEvPerRun').textContent = formatChaos(totalPerRun);
+
+    var runCount = parseFloat(document.getElementById('runCount').value);
+    if (isNaN(runCount) || runCount < 0) runCount = 0;
+    document.getElementById('totalEvForRuns').textContent = formatChaos(totalPerRun * runCount);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var bossSelect = document.getElementById('bossSelect');
+    BOSSES.forEach(function (boss) {
+      var opt = document.createElement('option');
+      opt.value = boss.id;
+      opt.textContent = boss.name;
+      bossSelect.appendChild(opt);
+    });
+
+    bossSelect.addEventListener('change', function () {
+      renderBoss(bossSelect.value);
+    });
+
+    document.getElementById('divineRate').addEventListener('input', recompute);
+    document.getElementById('runCount').addEventListener('input', recompute);
+    document.getElementById('itemsTableBody').addEventListener('input', recompute);
+    document.getElementById('itemsTableBody').addEventListener('change', recompute);
+
+    renderBoss(BOSSES[0].id);
+  });
+
+  window.evDebug = { renderBoss: renderBoss, recompute: recompute }; // exposed for manual console verification
+})();
