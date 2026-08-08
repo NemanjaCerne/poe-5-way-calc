@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delve Boss EV Calculator — PoE 5-Way Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav class="pagenav">
+      <a href="index.html">Calculator</a>
+      <a href="track.html">Track My Runs</a>
+      <a href="ev.html" class="active">Delve Boss EV</a>
+    </nav>
+
+    <h1>Delve Boss EV Calculator</h1>
+    <p class="subtitle">Estimate the expected value of farming a Delve unique boss, using your own item prices.</p>
+
+    <section class="card">
+      <h2>Boss</h2>
+      <label for="bossSelect">Select boss</label>
+      <select id="bossSelect"></select>
+    </section>
+
+    <section class="card">
+      <h2>Exchange Rate</h2>
+      <label for="divineRate">1 Divine = ___ Chaos</label>
+      <input type="number" id="divineRate" min="0" step="1" placeholder="e.g. 150">
+      <p class="note">Leave blank if you're pricing everything in chaos.</p>
+    </section>
+
+    <section class="card">
+      <h2>Items</h2>
+      <table class="runs-table" id="itemsTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Drop rate %</th>
+            <th>Price</th>
+            <th>Currency</th>
+            <th>EV</th>
+          </tr>
+        </thead>
+        <tbody id="itemsTableBody"></tbody>
+      </table>
+      <p class="note">* no sampled rate data for this item &mdash; enter your own estimate. &dagger; wiki-flagged as a preliminary estimate only.</p>
+    </section>
+
+    <section class="card result">
+      <h2>Result</h2>
+      <div class="detail">Total EV per run: <span id="totalEvPerRun">0 c</span></div>
+
+      <label for="runCount">Number of runs</label>
+      <input type="number" id="runCount" min="0" step="1" value="1">
+
+      <div class="detail">Total EV for that many runs: <span id="totalEvForRuns">0 c</span></div>
+    </section>
+
+    <p class="disclaimer">
+      Estimate only &mdash; real drop rates aren't published by the game. Defaults come from a
+      community sample (n=100 kills/boss, patch 3.25.0) via
+      <a href="https://www.reddit.com/r/pathofexile/comments/1eudwiv/loot_from_100_of_each_delve_boss/" target="_blank" rel="noopener">this Reddit study</a>,
+      cited on poewiki.net &mdash; edit any rate if you have better data.
+    </p>
+  </main>
+
+  <script src="ev.js"></script>
+</body>
+</html>
